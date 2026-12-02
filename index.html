@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Calendrier de l'Avent — by Humain Désastre</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts : Cinzel (Gothique/Display), Space Grotesk & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Space Grotesk', 'sans-serif'],
+            display: ['Cinzel', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            void: {
+              950: '#050505',
+              900: '#0a0a0a',
+              850: '#111111',
+              800: '#181818',
+              700: '#262626',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #050505;
+      color: #ffffff;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Grain analogique / bruit CRT subtil sur toute la page */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Scanlines horizontales légères */
+    .scanlines {
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0),
+        rgba(255, 255, 255, 0) 50%,
+        rgba(0, 0, 0, 0.35) 50%,
+        rgba(0, 0, 0, 0.35)
+      );
+      background-size: 100% 4px;
+    }
+
+    /* Motifs monochromes inspirés de l'univers Humain Désastre */
+    .pattern-chains {
+      background-color: #090909;
+      background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-opacity='0.24'%3E%3Crect x='12' y='2' width='10' height='18' rx='5'/%3E%3Crect x='12' y='16' width='10' height='18' rx='5'/%3E%3Crect x='12' y='30' width='10' height='18' rx='5'/%3E%3Crect x='12' y='44' width='10' height='18' rx='5'/%3E%3Crect x='44' y='-6' width='10' height='18' rx='5'/%3E%3Crect x='44' y='8' width='10' height='18' rx='5'/%3E%3Crect x='44' y='22' width='10' height='18' rx='5'/%3E%3Crect x='44' y='36' width='10' height='18' rx='5'/%3E%3Crect x='44' y='50' width='10' height='18' rx='5'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .pattern-crt {
+      background-color: #0d0d0d;
+      background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.22'%3E%3Crect x='8' y='10' width='26' height='22' rx='2' stroke-width='1.5'/%3E%3Cpath d='M21 15v12M16 20h10' stroke-width='1.8'/%3E%3Crect x='46' y='46' width='26' height='22' rx='2' stroke-width='1.5'/%3E%3Cpath d='M59 51v12M54 56h10' stroke-width='1.8'/%3E%3Ccircle cx='60' cy='20' r='1.5' fill='%23ffffff'/%3E%3Ccircle cx='20' cy='60' r='1.5' fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .pattern-halftone {
+      background-color: #111111;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.25) 1.5px, transparent 1.5px),
+                        radial-gradient(rgba(255, 255, 255, 0.12) 1.5px, #0a0a0a 1.5px);
+      background-size: 16px 16px;
+      background-position: 0 0, 8px 8px;
+    }
+
+    .pattern-cross {
+      background-color: #070707;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg stroke='%23ffffff' stroke-width='2' stroke-opacity='0.22'%3E%3Cpath d='M15 8v16M9 14h12'/%3E%3Cpath d='M45 36v16M39 42h12'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    @keyframes brutalShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-0.5deg); }
+      40% { transform: translateX(6px) rotate(0.5deg); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .animate-shake {
+      animation: brutalShake 0.38s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    .text-glow {
+      text-shadow: 0 0 14px rgba(255, 255, 255, 0.55);
+    }
+
+    /* Grille Bento asymétrique active sur mobile, tablette et ordinateur */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: 115px;
+      grid-auto-flow: dense;
+      gap: 0.65rem;
+    }
+
+    .tile-20 { grid-column: span 1; grid-row: span 1; }
+    .tile-10 { grid-column: span 2; grid-row: span 1; }
+    .tile-12 { grid-column: span 1; grid-row: span 1; }
+    .tile-16 { grid-column: span 1; grid-row: span 2; }
+    .tile-17 { grid-column: span 2; grid-row: span 1; }
+    .tile-18 { grid-column: span 1; grid-row: span 1; }
+    .tile-8  { grid-column: span 1; grid-row: span 1; }
+
+    .tile-6  { grid-column: span 1; grid-row: span 2; }
+    .tile-19 { grid-column: span 1; grid-row: span 1; }
+    .tile-11 { grid-column: span 2; grid-row: span 1; }
+    .tile-21 { grid-column: span 1; grid-row: span 1; }
+    .tile-15 { grid-column: span 1; grid-row: span 1; }
+    .tile-4  { grid-column: span 1; grid-row: span 1; }
+    .tile-23 { grid-column: span 1; grid-row: span 2; }
+
+    .tile-13 { grid-column: span 1; grid-row: span 1; }
+    .tile-24 { grid-column: span 2; grid-row: span 2; }
+    .tile-3  { grid-column: span 1; grid-row: span 1; }
+    .tile-5  { grid-column: span 2; grid-row: span 1; }
+    .tile-9  { grid-column: span 1; grid-row: span 2; }
+
+    .tile-14 { grid-column: span 2; grid-row: span 1; }
+    .tile-7  { grid-column: span 1; grid-row: span 1; }
+    .tile-2  { grid-column: span 1; grid-row: span 1; }
+    .tile-22 { grid-column: span 1; grid-row: span 1; }
+    .tile-1  { grid-column: span 1; grid-row: span 1; }
+
+    @media (min-width: 640px) {
+      .bento-grid {
+        grid-auto-rows: 135px;
+        gap: 0.75rem;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .bento-grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        grid-auto-rows: 140px;
+        gap: 0.85rem;
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050505;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #333333;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-white selection:text-black">
+  <div class="noise-overlay"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+    <!-- Bannière / En-tête Humain Désastre -->
+    <header class="relative border border-white/25 bg-void-900 rounded-xl overflow-hidden mb-6 shadow-2xl">
+      <div class="relative h-44 sm:h-56 w-full bg-black overflow-hidden border-b border-white/20">
+        <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" class="w-full h-full opacity-90">
+          <defs>
+            <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <pattern id="dither" width="4" height="4" patternUnits="userSpaceOnUse">
+              <rect width="2" height="2" fill="#ffffff" fill-opacity="0.15" />
+            </pattern>
+          </defs>
+
+          <rect width="1200" height="320" fill="#030303" />
+
+          <!-- Chaînes suspendues lumineuses -->
+          <g stroke="#ffffff" stroke-width="4.5" fill="none" filter="url(#neonGlow)" opacity="0.85">
+            <rect x="130" y="-10" width="24" height="44" rx="12" />
+            <rect x="130" y="24" width="24" height="44" rx="12" />
+            <rect x="130" y="58" width="24" height="44" rx="12" />
+            <rect x="130" y="92" width="24" height="44" rx="12" />
+
+            <rect x="290" y="-15" width="26" height="48" rx="13" />
+            <rect x="290" y="22" width="26" height="48" rx="13" />
+            <rect x="290" y="59" width="26" height="48" rx="13" />
+            <rect x="290" y="96" width="26" height="48" rx="13" />
+            <rect x="290" y="133" width="26" height="48" rx="13" />
+
+            <rect x="430" y="-10" width="24" height="46" rx="12" />
+            <rect x="430" y="26" width="24" height="46" rx="12" />
+            <rect x="430" y="62" width="24" height="46" rx="12" />
+
+            <rect x="740" y="-15" width="24" height="44" rx="12" />
+            <rect x="740" y="19" width="24" height="44" rx="12" />
+            <rect x="740" y="53" width="24" height="44" rx="12" />
+
+            <rect x="930" y="-10" width="28" height="50" rx="14" />
+            <rect x="930" y="28" width="28" height="50" rx="14" />
+            <rect x="930" y="66" width="28" height="50" rx="14" />
+            <rect x="930" y="104" width="28" height="50" rx="14" />
+
+            <rect x="1070" y="-12" width="24" height="44" rx="12" />
+            <rect x="1070" y="22" width="24" height="44" rx="12" />
+            <rect x="1070" y="56" width="24" height="44" rx="12" />
+          </g>
+
+          <!-- Moniteurs CRT empilés -->
+          <g stroke="#ffffff" stroke-width="2" fill="#0d0d0d">
+            <rect x="175" y="185" width="76" height="62" rx="4" />
+            <rect x="183" y="193" width="60" height="46" fill="url(#dither)" />
+            <rect x="265" y="210" width="84" height="68" rx="4" />
+            <rect x="273" y="218" width="68" height="52" fill="url(#dither)" />
+            <rect x="370" y="225" width="74" height="60" rx="4" />
+            <rect x="378" y="233" width="58" height="44" fill="url(#dither)" />
+
+            <rect x="945" y="195" width="82" height="66" rx="4" />
+            <rect x="953" y="203" width="66" height="50" fill="url(#dither)" />
+            <rect x="1040" y="220" width="78" height="64" rx="4" />
+            <rect x="1048" y="228" width="62" height="48" fill="url(#dither)" />
+          </g>
+
+          <!-- Trône Gothique stylisé -->
+          <g fill="#080808" stroke="#ffffff" stroke-width="2.2" filter="url(#neonGlow)" opacity="0.9">
+            <path d="M770 280 L770 140 L785 110 L795 140 L805 95 L815 140 L825 80 L835 140 L845 95 L855 140 L865 110 L880 140 L880 280 Z" />
+            <rect x="755" y="230" width="140" height="50" fill="#050505" />
+          </g>
+
+          <!-- Silhouette centrale sombre -->
+          <g transform="translate(595, 42)">
+            <path d="M-45 278 L-34 115 C-34 95 -18 82 0 82 C18 82 34 95 34 115 L48 278 Z" fill="#050505" stroke="#ffffff" stroke-width="2.5" filter="url(#neonGlow)" />
+            <ellipse cx="0" cy="52" rx="24" ry="28" fill="#050505" stroke="#ffffff" stroke-width="2.5" filter="url(#neonGlow)" />
+            <path d="M0 36 L0 68 M-12 49 L12 49" stroke="#ffffff" stroke-width="4" stroke-linecap="square" filter="url(#neonGlow)" />
+          </g>
+
+          <linearGradient id="bottomFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="40%" stop-color="#050505" stop-opacity="0" />
+            <stop offset="100%" stop-color="#050505" stop-opacity="0.96" />
+          </linearGradient>
+          <rect width="1200" height="320" fill="url(#bottomFade)" />
+        </svg>
+
+        <!-- Titre superposé -->
+        <div class="absolute inset-0 flex flex-col justify-end p-4 sm:p-6">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded border border-white/40 bg-black/80 text-[11px] font-mono uppercase tracking-widest text-white mb-2">
+                <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                <span>24 JOURS • 24 SONS • ARCHIVE SONORE</span>
+              </div>
+              <h1 class="font-display text-2xl sm:text-4xl lg:text-5xl font-black tracking-wider uppercase text-white text-glow leading-none">
+                CALENDRIER DE L'AVENT
+              </h1>
+              <p class="font-mono text-sm sm:text-base text-neutral-300 mt-1.5 tracking-wide">
+                by <span class="text-white font-bold underline decoration-white/60 underline-offset-4">Humain Désastre</span>
+              </p>
+            </div>
+
+            <!-- Compteur de progression rapide -->
+            <div class="bg-black/85 border border-white/30 rounded-lg px-4 py-2.5 backdrop-blur-sm">
+              <div class="text-[11px] font-mono uppercase text-neutral-400">Progression locale</div>
+              <div class="flex items-baseline gap-1.5">
+                <span id="progressCount" class="font-mono text-2xl font-bold text-white">0</span>
+                <span class="font-mono text-sm text-neutral-400">/ 24 cases ouvertes</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barre de navigation supérieure -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 bg-void-900">
+        <!-- Statut Date du jour -->
+        <div class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg border border-white/15 bg-void-950">
+          <div class="w-9 h-9 rounded-md border border-white/30 bg-white/5 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div id="currentDateLabel" class="text-xs font-mono font-bold text-white truncate">Chargement...</div>
+            <div id="unlockStatusLabel" class="text-[11px] text-neutral-400 truncate">Vérification du calendrier</div>
+          </div>
+        </div>
+
+        <!-- Bouton Autogestion / Gérer mes cases -->
+        <button id="openAdminBtn" type="button" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg border border-white/25 bg-void-950 hover:bg-white hover:text-black transition-all duration-200 text-left group">
+          <div class="w-9 h-9 rounded-md border border-white/30 group-hover:border-black/30 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="text-xs font-mono font-bold uppercase tracking-wide">Gérer mes cases</div>
+            <div class="text-[11px] text-neutral-400 group-hover:text-neutral-700">Musiques, images &amp; export HTML</div>
+          </div>
+        </button>
+      </div>
+    </header>
+
+    <!-- Grille Bento Asymétrique -->
+    <main>
+      <div id="calendarGrid" class="bento-grid"></div>
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="mt-8 pt-5 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-neutral-400">
+      <div>
+        CALENDRIER DE L'AVENT — <span class="text-white font-semibold">HUMAIN DÉSASTRE</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button id="resetProgressBtn" type="button" class="hover:text-white underline underline-offset-4 transition-colors">
+          Réinitialiser ma progression
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast / Notification -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
+    <div id="toastContent" class="px-4 py-2.5 rounded-lg bg-white text-black font-mono text-xs sm:text-sm font-bold shadow-2xl border border-black flex items-center gap-2">
+      <span>⚠️</span>
+      <span id="toastMessage">Message</span>
+    </div>
+  </div>
+
+  <!-- MODALE 1 : Révélation Musicale & Visuelle d'une Case -->
+  <div id="dayModal" class="fixed inset-0 z-50 items-center justify-center p-3 sm:p-5 bg-black/90 backdrop-blur-md hidden">
+    <div class="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-xl border-2 border-white bg-void-950 shadow-[0_0_50px_rgba(255,255,255,0.2)]">
+      <!-- En-tête de la modale -->
+      <div class="sticky top-0 z-20 flex items-center justify-between px-5 py-3.5 bg-void-950/95 backdrop-blur border-b border-white/20">
+        <div class="flex items-center gap-3">
+          <span id="modalDayBadge" class="px-3 py-1 rounded bg-white text-black font-mono font-black text-sm">JOUR 01</span>
+        </div>
+        <button id="closeDayModal" type="button" class="w-9 h-9 rounded-lg border border-white/30 hover:bg-white hover:text-black flex items-center justify-center font-mono font-bold transition-colors" aria-label="Fermer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Contenu de la case -->
+      <div class="p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
+          <div class="w-40 h-40 sm:w-44 sm:h-44 rounded-lg border border-white/30 overflow-hidden bg-void-900 shrink-0 relative group">
+            <img id="modalCoverImg" src="" alt="Visuel du jour" class="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition-all duration-500" />
+            <div class="absolute inset-0 scanlines pointer-events-none opacity-40"></div>
+          </div>
+
+          <div class="flex-1 text-center sm:text-left space-y-2">
+            <div class="text-xs font-mono uppercase tracking-wider text-neutral-400">Sélection du jour</div>
+            <h2 id="modalTrackTitle" class="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">Titre</h2>
+            <p id="modalArtistName" class="font-mono text-sm text-neutral-300">Artiste</p>
+            <div id="modalNoteBox" class="mt-3 p-3 rounded-lg bg-void-900 border border-white/15 text-xs sm:text-sm text-neutral-200 leading-relaxed">
+              Note
+            </div>
+          </div>
+        </div>
+
+        <!-- Sélecteur de lecteur intégré (Spotify vs YouTube) -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-mono uppercase tracking-wider text-neutral-400">Lecteur intégré</span>
+            <div class="inline-flex rounded-lg border border-white/25 p-1 bg-void-900">
+              <button id="switchSpotifyBtn" type="button" class="px-3 py-1 rounded-md font-mono text-xs font-bold transition-colors bg-white text-black">
+                Spotify
+              </button>
+              <button id="switchYoutubeBtn" type="button" class="px-3 py-1 rounded-md font-mono text-xs font-bold transition-colors text-neutral-300 hover:text-white">
+                YouTube
+              </button>
+            </div>
+          </div>
+
+          <!-- Conteneur Iframe -->
+          <div id="embedContainer" class="w-full rounded-xl overflow-hidden border border-white/25 bg-black min-h-[152px] flex items-center justify-center"></div>
+        </div>
+
+        <!-- Boutons de redirection externes -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <a id="spotifyExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2.5 px-4 py-3 rounded-lg bg-white text-black font-mono text-xs sm:text-sm font-bold hover:bg-neutral-200 transition-colors">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+            </svg>
+            <span>Écouter sur Spotify</span>
+          </a>
+
+          <a id="youtubeExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2.5 px-4 py-3 rounded-lg border border-white bg-void-900 text-white font-mono text-xs sm:text-sm font-bold hover:bg-white hover:text-black transition-colors">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+            </svg>
+            <span>Voir sur YouTube</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE 2 : Panneau d'Autogestion / Configuration (Admin) -->
+  <div id="adminModal" class="fixed inset-0 z-50 items-center justify-center p-3 sm:p-5 bg-black/95 backdrop-blur-md hidden">
+    <div class="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-xl border-2 border-white bg-void-950 shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-white/20 bg-void-900">
+        <div>
+          <h3 class="font-display text-lg sm:text-xl font-bold uppercase text-white">Autogestion — Humain Désastre</h3>
+          <p class="text-xs font-mono text-neutral-400">Configure tes 24 musiques, tes images et télécharge ton fichier prêt à héberger.</p>
+        </div>
+        <button id="closeAdminModal" type="button" class="w-9 h-9 rounded-lg border border-white/30 hover:bg-white hover:text-black font-mono font-bold">✕</button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 bg-void-900/60 border-b border-white/15">
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+          <input id="adminPreviewUnlockToggle" type="checkbox" class="w-4 h-4 accent-white rounded" />
+          <span class="text-xs font-mono text-white">Mode test : déverrouiller les 24 cases maintenant</span>
+        </label>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="saveAdminLocalBtn" type="button" class="px-3.5 py-2 rounded-lg border border-white text-white font-mono text-xs font-bold hover:bg-white hover:text-black transition-colors">
+            Sauvegarder (Aperçu)
+          </button>
+          <button id="exportHtmlBtn" type="button" class="px-4 py-2 rounded-lg bg-white text-black font-mono text-xs font-bold hover:bg-neutral-200 transition-colors flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+            </svg>
+            <span>Télécharger index.html final</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="adminDaysList" class="p-5 overflow-y-auto space-y-4 flex-1"></div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * CONFIGURATION DU CALENDRIER DE L'AVENT — BY HUMAIN DÉSASTRE
+     * ============================================================================
+     */
+    const DEFAULT_CALENDAR_DATA = [
+      {
+        "day": 1,
+        "title": "Arrêté le",
+        "artist": "1plike140",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/07kj0lYPqvNMpc1i0hxaLt?si=26bb492ab8de4674",
+        "youtubeUrl": "https://youtu.be/IRNk9Ga-j9o?si=7tJT7oyxZ74yyYGZ",
+        "image": "",
+        "pattern": "pattern-chains",
+        "note": "Premier morceau pour poser l'ambiance"
+      },
+      {
+        "day": 2,
+        "title": "3hunna (Remix)",
+        "artist": "Chief Keef / Soulja Boy",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/0BUFd78ttRH03gtBLHzs17?si=2e5ca5a54c4c44c7",
+        "youtubeUrl": "https://youtu.be/opoQ7tVVvtg?si=WO1u-MUoWwkYGIWv",
+        "image": "",
+        "pattern": "pattern-crt",
+        "note": "Monte le son, ferme les yeux"
+      },
+      {
+        "day": 3,
+        "title": "l'origine",
+        "artist": "hjeunecrack",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/2HYmQ5cJ4gvCmhUkXiW4pK?si=d6dd9689a30b4056",
+        "youtubeUrl": "https://youtu.be/xw6wtxRbt9A?si=Z-v0w_ylvTsRgHEA",
+        "image": "",
+        "pattern": "pattern-cross",
+        "note": "Tu sais déjà"
+      },
+      {
+        "day": 4,
+        "title": "Dawn in the Adan",
+        "artist": "Ichiko Aoba",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/03fJjiNTn1gyzbqHl1Hskt?si=e04174767bb0468d",
+        "youtubeUrl": "https://youtu.be/pNT-ZNBwlfo?si=ALt9BDNb3RKD-ZUY",
+        "image": "",
+        "pattern": "pattern-halftone",
+        "note": "Découverte du 4 décembre"
+      },
+      {
+        "day": 5,
+        "title": "Laisse",
+        "artist": "PNL",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/42e7c5XYbcaxWt0SfZkf3j?si=5e713ec0a9654aaf",
+        "youtubeUrl": "https://youtu.be/7bkhectXdrc?si=nEyuwQp-9RJW8s9A",
+        "image": "",
+        "pattern": "pattern-chains",
+        "note": "Paix et Amour"
+      },
+      {
+        "day": 6,
+        "title": "wokeuplikethis*",
+        "artist": "Playboi Carti / Lil Uzi Vert",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/59J5nzL1KniFHnU120dQzt?si=a02282a0b19c4e13",
+        "youtubeUrl": "https://youtu.be/REmZhFKmOmo?si=zlyqvrQ0ESDHK0H-",
+        "image": "",
+        "pattern": "pattern-crt",
+        "note": ":p"
+      },
+      {
+        "day": 7,
+        "title": "Lalaland",
+        "artist": "Asinine",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/1d4tHqdacYq0vdKwiwCByI?si=5b4a5a33f6da4b14",
+        "youtubeUrl": "https://youtu.be/W0YbMQ_Qv6U?si=LKTdZDm0n5w1_tqE",
+        "image": "",
+        "pattern": "pattern-cross",
+        "note": "<3"
+      },
+      {
+        "day": 8,
+        "title": "MALKHUT",
+        "artist": "Soeur / neo / reivilose",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/3mX8c8j7vUAbcPfhx2XSTi?si=e6820ba955dd44a8",
+        "youtubeUrl": "https://youtu.be/85AMKnoxxm0?si=09oDPkzmUSnWW1j_",
+        "image": "",
+        "pattern": "pattern-halftone",
+        "note": "SOEUR !!!!!!!!!!"
+      },
+      {
+        "day": 9,
+        "title": "Moments Like These",
+        "artist": "Beauty's Confusion",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/690VYCFMFmzfEwVG2GUEzO?si=044da01f707447b8",
+        "youtubeUrl": "https://youtu.be/Vqbuv4IUyi0?si=xPWSJwElGe6AR9Bk",
+        "image": "",
+        "pattern": "pattern-chains",
+        "note": "Miel hein que dire de +"
+      },
+      {
+        "day": 10,
+        "title": "Mid",
+        "artist": "irko / meel b",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/16pcZPtWlSWZvVNrpCTfva?si=4c582bb51331409b",
+        "youtubeUrl": "https://youtu.be/vlQ9PJplCMc?si=fBxs6njai3DjK4n7",
+        "image": "",
+        "pattern": "pattern-crt",
+        "note": "chuchotements du jour"
+      },
+      {
+        "day": 11,
+        "title": "LesVitesses",
+        "artist": "Sleepypierre",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/35qzueFnsuCcfELdEcQIMY?si=80549fcbb526462d",
+        "youtubeUrl": "https://youtu.be/qHgm1aHkIEY?si=p15N-lZwd2A-jXeX",
+        "image": "",
+        "pattern": "pattern-cross",
+        "note": "un peu plus jalouuuuuuuuuuuuuuuux !"
+      },
+      {
+        "day": 12,
+        "title": "fulani",
+        "artist": "elyslime!",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/5Rv3j0BDKmcRm5kgRj0yMD?si=7995f082ed3a4347",
+        "youtubeUrl": "https://youtu.be/7d46Ot9LZCo?si=VKIF6qImp6G8vCml",
+        "image": "",
+        "pattern": "pattern-halftone",
+        "note": "Déjà la moitié du chemin parcouru"
+      },
+      {
+        "day": 13,
+        "title": "Nightingale Lane.",
+        "artist": "RAYE",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/7j7J2M3ZsKOsrhBueDjhqF?si=97d15b26ef064e5c",
+        "youtubeUrl": "https://youtu.be/9ZKywzRJa_Y?si=x4jFS_uYaWXG6VW4",
+        "image": "",
+        "pattern": "pattern-chains",
+        "note": "Chill mood"
+      },
+      {
+        "day": 14,
+        "title": "Twerk",
+        "artist": "8ruki",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/5DdTQU9yNlWMQoqMwn8071?si=e2eb096399164740",
+        "youtubeUrl": "https://youtu.be/OIBKMwaYPfo?si=D5K5YvDf7lCUXj6O",
+        "image": "",
+        "pattern": "pattern-crt",
+        "note": "En boucle"
+      },
+      {
+        "day": 15,
+        "title": "Deunier",
+        "artist": "Jeune Morty",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/4npqEMFY7E2tkdP62bTD3h?si=73576aa44f534285",
+        "youtubeUrl": "https://youtu.be/zf5UMBLWVjU?si=WlM8BftYW58iaZsW",
+        "image": "",
+        "pattern": "pattern-cross",
+        "note": "Choquant hein"
+      },
+      {
+        "day": 16,
+        "title": "Outside",
+        "artist": "Clarry Berry",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/4QLlIXbJ6FCIpw6YEYQeuQ?si=3aa1c937b94441b1",
+        "youtubeUrl": "https://youtu.be/LHOiBNRzTk0?si=5Xsgq_b2yKIQrxZM",
+        "image": "",
+        "pattern": "pattern-halftone",
+        "note": "Allemand"
+      },
+      {
+        "day": 17,
+        "title": "Sexy Busy",
+        "artist": "Kay The Prodigy",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/43QVbeDQ1XlAwDsuz2hMnq?si=29a12c6d3af94c46",
+        "youtubeUrl": "https://youtu.be/R-osUTlRbhQ?si=4A6bTkNDtgswEfaY",
+        "image": "",
+        "pattern": "pattern-chains",
+        "note": "Sexy et occupé thats my life"
+      },
+      {
+        "day": 18,
+        "title": "\"On The Radar\" Freestyle",
+        "artist": "Darlingchouchou",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/1VWyUUj31HoE3BLCIAEvke?si=4b05dd40fa6f40f6",
+        "youtubeUrl": "https://youtu.be/0QG0hWjpDD4?si=HBtsoe0tMSDPa9La",
+        "image": "",
+        "pattern": "pattern-crt",
+        "note": "Darling ouuuuuuuuuuuuuh"
+      },
+      {
+        "day": 19,
+        "title": "echo flower",
+        "artist": "Eliesg / Luther",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/2jkwsvXjBN5rGJDaidE7Rq?si=64f0028f73534e6d",
+        "youtubeUrl": "https://youtu.be/61wPkfyukas?si=lrLnUIpjs_fuJsty",
+        "image": "",
+        "pattern": "pattern-cross",
+        "note": "J-5"
+      },
+      {
+        "day": 20,
+        "title": "Transmission #20",
+        "artist": "Sélection #20",
+        "spotifyUrl": "",
+        "youtubeUrl": "",
+        "image": "",
+        "pattern": "pattern-halftone",
+        "note": "Découverte du 20 décembre."
+      },
+      {
+        "day": 21,
+        "title": "Amidala",
+        "artist": "Cherry pie",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/2dIaVVPuTWClHnRvzBi5YW?si=3994727860a94645",
+        "youtubeUrl": "https://youtu.be/cpLnIyJsKCU?si=eiYBtf0rS1iXAMAY",
+        "image": "",
+        "pattern": "pattern-chains",
+        "note": "La nuit la plus longue de l'année"
+      },
+      {
+        "day": 22,
+        "title": "JDECOUPAIS J'NAVAIS PAS LE BAC",
+        "artist": "Gal",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/7ll9FFQtcLGQkn2qYSfXVH?si=ba5850e66ae9461c",
+        "youtubeUrl": "https://youtu.be/ZAgfoIAvOxs?si=Xe0-4Gyn07uJ9hnF",
+        "image": "",
+        "pattern": "pattern-crt",
+        "note": "et oui j'découpais j'n'avais même pas le bac comme quoi"
+      },
+      {
+        "day": 23,
+        "title": "2001",
+        "artist": "Jwles",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/60XQ1PxvAZGPmi1YrLJTte?si=9803eec883ee4cfc",
+        "youtubeUrl": "https://youtu.be/1Gtjqg4biIs?si=N-8oJPamY11D3HmO",
+        "image": "",
+        "pattern": "pattern-cross",
+        "note": "gainage"
+      },
+      {
+        "day": 24,
+        "title": "Hardmode",
+        "artist": "nobodylikesbirdie",
+        "spotifyUrl": "https://open.spotify.com/intl-fr/track/293Rrmx5UE5UFKa1DrIa3a?si=2151476ae2c74d3d",
+        "youtubeUrl": "https://youtu.be/FcyoXFjCQMg?si=YP9kO0Yn8Ea5pOfR",
+        "image": "",
+        "pattern": "pattern-chains",
+        "note": "Joyeux Réveillon ! ( c en boucle dans ma playlist )"
+      }
+    ];
+
+    const VISUAL_TILE_ORDER = [
+      20, 10, 12, 16, 17, 18, 8,
+      6, 19, 11, 21, 15, 4, 23,
+      13, 24, 3, 5, 9,
+      14, 7, 2, 22, 1
+    ];
+
+    const STORAGE_OPENED_KEY = "humain_desastre_avent_opened_v1";
+    const STORAGE_CUSTOM_DATA_KEY = "humain_desastre_avent_config_v1";
+
+    let calendarData = loadCalendarData();
+    let openedDays = loadOpenedDays();
+    let adminUnlockAll = false;
+    let activeDayItem = null;
+    let activePlayerTab = "spotify";
+
+    function getFallbackArtwork(dayNumber) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+          <rect width="400" height="400" fill="#080808"/>
+          <g stroke="#ffffff" stroke-width="3" fill="none" opacity="0.25">
+            <rect x="60" y="0" width="24" height="50" rx="12"/>
+            <rect x="60" y="40" width="24" height="50" rx="12"/>
+            <rect x="60" y="80" width="24" height="50" rx="12"/>
+            <rect x="316" y="270" width="24" height="50" rx="12"/>
+            <rect x="316" y="310" width="24" height="50" rx="12"/>
+            <rect x="316" y="350" width="24" height="50" rx="12"/>
+          </g>
+          <path d="M200 105 L200 175 M175 132 L225 132" stroke="#ffffff" stroke-width="6"/>
+          <text x="200" y="255" fill="#ffffff" font-family="monospace" font-size="48" font-weight="bold" text-anchor="middle">JOUR ${String(dayNumber).padStart(2, '0')}</text>
+        </svg>
+      `;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function loadCalendarData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_CUSTOM_DATA_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length === 24) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_CALENDAR_DATA));
+    }
+
+    function loadOpenedDays() {
+      try {
+        const saved = localStorage.getItem(STORAGE_OPENED_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return new Set(parsed);
+        }
+      } catch (e) {}
+      return new Set();
+    }
+
+    function saveOpenedDays() {
+      try {
+        localStorage.setItem(STORAGE_OPENED_KEY, JSON.stringify([...openedDays]));
+      } catch (e) {}
+    }
+
+    function getMaxUnlockedDay() {
+      if (adminUnlockAll) return 24;
+      const now = new Date();
+      const month = now.getMonth();
+      const date = now.getDate();
+
+      if (month === 11) {
+        return Math.min(date, 24);
+      }
+      if (month === 0) return 24;
+      return 2;
+    }
+
+    function updateHeaderStatus() {
+      const now = new Date();
+      const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+      const formattedDate = now.toLocaleDateString('fr-FR', options);
+      document.getElementById('currentDateLabel').textContent =
+        formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
+
+      const maxDay = getMaxUnlockedDay();
+      const statusEl = document.getElementById('unlockStatusLabel');
+      if (adminUnlockAll) {
+        statusEl.textContent = "Mode Aperçu Admin : Toutes les cases débloquées";
+        statusEl.className = "text-[11px] text-white font-mono truncate";
+      } else {
+        statusEl.textContent = `Cases 1 à ${maxDay} accessibles aujourd'hui`;
+        statusEl.className = "text-[11px] text-neutral-400 truncate";
+      }
+
+      document.getElementById('progressCount').textContent = openedDays.size;
+    }
+
+    function getSpotifyEmbedUrl(url) {
+      if (!url || !url.trim()) return null;
+      try {
+        const match = url.match(/open\.spotify\.com\/(intl-[a-z]+\/)?(track|album|playlist|episode)\/([a-zA-Z0-9]+)/);
+        if (match) {
+          const type = match[2];
+          const id = match[3];
+          return `https://open.spotify.com/embed/${type}/${id}?utm_source=generator&theme=0`;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    // Extraction robuste de l'ID YouTube + URL youtube-nocookie avec referrerpolicy
+    function getYoutubeEmbedUrl(url) {
+      if (!url || !url.trim()) return null;
+      try {
+        const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+        const match = url.match(regExp);
+        if (match && match[1]) {
+          return `https://www.youtube-nocookie.com/embed/${match[1]}?rel=0&modestbranding=1&playsinline=1`;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    let toastTimeout = null;
+    function showToast(message, icon = "🔒") {
+      const box = document.getElementById('toastBox');
+      const msgEl = document.getElementById('toastMessage');
+      box.querySelector('span:first-child').textContent = icon;
+      msgEl.textContent = message;
+
+      box.classList.remove('opacity-0', 'translate-y-3');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-3');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = "";
+      const maxUnlocked = getMaxUnlockedDay();
+
+      VISUAL_TILE_ORDER.forEach((dayNum) => {
+        const item = calendarData.find(d => d.day === dayNum) || { day: dayNum, pattern: "pattern-chains" };
+        const isUnlocked = dayNum <= maxUnlocked;
+        const isOpened = openedDays.has(dayNum);
+
+        const tile = document.createElement('button');
+        tile.type = "button";
+        tile.className = `tile-${dayNum} relative group rounded-xl border overflow-hidden transition-all duration-300 flex flex-col items-center justify-center p-2.5 sm:p-3 select-none focus:outline-none ${
+          isOpened
+            ? "border-white bg-void-900 shadow-[0_0_20px_rgba(255,255,255,0.12)]"
+            : isUnlocked
+              ? `border-white/40 hover:border-white hover:scale-[1.015] ${item.pattern || 'pattern-chains'}`
+              : `border-white/15 opacity-75 cursor-not-allowed ${item.pattern || 'pattern-chains'}`
+        }`;
+
+        const hasCustomImage = item.image && item.image.trim() !== "";
+
+        if (isOpened) {
+          tile.innerHTML = `
+            ${hasCustomImage ? `<img src="${item.image}" alt="" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover opacity-35 grayscale contrast-125 group-hover:scale-105 transition-transform duration-500" />` : ""}
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/75 to-black/40"></div>
+            <div class="relative z-10 w-full h-full flex flex-col justify-between text-left">
+              <div class="flex items-center justify-between gap-1">
+                <span class="px-1.5 sm:px-2 py-0.5 rounded bg-white text-black font-mono text-[11px] sm:text-xs font-black">${dayNum}</span>
+                <span class="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-white/80 border border-white/30 px-1 sm:px-1.5 py-0.5 rounded">Ouvert</span>
+              </div>
+              <div class="mt-auto">
+                <div class="font-display text-xs sm:text-sm font-bold text-white line-clamp-1">${escapeHtml(item.title || `Jour ${dayNum}`)}</div>
+                <div class="font-mono text-[10px] text-neutral-400 line-clamp-1">${escapeHtml(item.artist || "Sélection du jour")}</div>
+              </div>
+            </div>
+          `;
+        } else {
+          tile.innerHTML = `
+            ${hasCustomImage ? `<img src="${item.image}" alt="" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover opacity-45 grayscale contrast-125 group-hover:scale-105 transition-transform duration-500" />` : ""}
+            <div class="absolute inset-0 scanlines opacity-30 pointer-events-none"></div>
+            <div class="relative z-10 flex flex-col items-center justify-center">
+              <div class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg bg-black/90 border ${isUnlocked ? 'border-white/70 group-hover:bg-white group-hover:text-black' : 'border-white/20 text-neutral-400'} font-mono text-base sm:text-xl font-bold transition-colors shadow-lg">
+                ${dayNum}
+              </div>
+              ${isUnlocked
+                ? `<span class="mt-1.5 text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-white bg-black/80 px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">Ouvrir</span>`
+                : `<span class="mt-1.5 text-[9px] sm:text-[10px] font-mono text-neutral-500 bg-black/70 px-1.5 py-0.5 rounded">🔒 ${dayNum} déc.</span>`
+              }
+            </div>
+          `;
+        }
+
+        tile.addEventListener('click', () => {
+          if (!isUnlocked) {
+            tile.classList.remove('animate-shake');
+            void tile.offsetWidth;
+            tile.classList.add('animate-shake');
+            showToast(`Patience... Cette case s'ouvrira le ${dayNum} décembre !`, "🔒");
+            return;
+          }
+
+          if (!openedDays.has(dayNum)) {
+            openedDays.add(dayNum);
+            saveOpenedDays();
+            updateHeaderStatus();
+            renderGrid();
+          }
+
+          openDayModal(item);
+        });
+
+        grid.appendChild(tile);
+      });
+    }
+
+    function openDayModal(item) {
+      activeDayItem = item;
+      document.getElementById('modalDayBadge').textContent = `JOUR ${String(item.day).padStart(2, '0')}`;
+      document.getElementById('modalTrackTitle').textContent = item.title || `Sélection du ${item.day} décembre`;
+      document.getElementById('modalArtistName').textContent = item.artist || "Sélection du jour";
+
+      const noteBox = document.getElementById('modalNoteBox');
+      if (item.note && item.note.trim()) {
+        noteBox.textContent = item.note;
+        noteBox.classList.remove('hidden');
+      } else {
+        noteBox.classList.add('hidden');
+      }
+
+      const coverImg = document.getElementById('modalCoverImg');
+      const fallback = getFallbackArtwork(item.day);
+      coverImg.src = (item.image && item.image.trim()) ? item.image : fallback;
+      coverImg.onerror = () => { coverImg.src = fallback; };
+
+      const spBtn = document.getElementById('spotifyExternalLink');
+      const ytBtn = document.getElementById('youtubeExternalLink');
+
+      if (item.spotifyUrl && item.spotifyUrl.trim()) {
+        spBtn.href = item.spotifyUrl;
+        spBtn.classList.remove('opacity-40', 'pointer-events-none');
+      } else {
+        spBtn.href = "#";
+        spBtn.classList.add('opacity-40', 'pointer-events-none');
+      }
+
+      if (item.youtubeUrl && item.youtubeUrl.trim()) {
+        ytBtn.href = item.youtubeUrl;
+        ytBtn.classList.remove('opacity-40', 'pointer-events-none');
+      } else {
+        ytBtn.href = "#";
+        ytBtn.classList.add('opacity-40', 'pointer-events-none');
+      }
+
+      const hasSpotify = !!getSpotifyEmbedUrl(item.spotifyUrl);
+      const hasYoutube = !!getYoutubeEmbedUrl(item.youtubeUrl);
+
+      if (hasSpotify) {
+        setPlayerTab('spotify');
+      } else if (hasYoutube) {
+        setPlayerTab('youtube');
+      } else {
+        setPlayerTab('spotify');
+      }
+
+      const modal = document.getElementById('dayModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDayModal() {
+      const modal = document.getElementById('dayModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('embedContainer').innerHTML = "";
+    }
+
+    function setPlayerTab(tab) {
+      activePlayerTab = tab;
+      const spTab = document.getElementById('switchSpotifyBtn');
+      const ytTab = document.getElementById('switchYoutubeBtn');
+      const container = document.getElementById('embedContainer');
+
+      if (tab === 'spotify') {
+        spTab.className = "px-3 py-1 rounded-md font-mono text-xs font-bold transition-colors bg-white text-black";
+        ytTab.className = "px-3 py-1 rounded-md font-mono text-xs font-bold transition-colors text-neutral-300 hover:text-white";
+
+        const embedUrl = getSpotifyEmbedUrl(activeDayItem?.spotifyUrl);
+        if (embedUrl) {
+          container.innerHTML = `
+            <iframe
+              style="border-radius:12px"
+              src="${embedUrl}"
+              width="100%"
+              height="152"
+              frameBorder="0"
+              allowfullscreen=""
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy">
+            </iframe>
+          `;
+        } else {
+          container.innerHTML = `
+            <div class="p-6 text-center font-mono text-xs text-neutral-400">
+              Aucun lien Spotify valide configuré pour cette case.<br/>
+              <span class="text-neutral-500">Ajoute un lien open.spotify.com dans "Gérer mes cases".</span>
+            </div>
+          `;
+        }
+      } else {
+        ytTab.className = "px-3 py-1 rounded-md font-mono text-xs font-bold transition-colors bg-white text-black";
+        spTab.className = "px-3 py-1 rounded-md font-mono text-xs font-bold transition-colors text-neutral-300 hover:text-white";
+
+        const embedUrl = getYoutubeEmbedUrl(activeDayItem?.youtubeUrl);
+        if (embedUrl) {
+          container.innerHTML = `
+            <div class="w-full aspect-video relative">
+              <iframe
+                width="100%"
+                height="100%"
+                src="${embedUrl}"
+                title="Lecteur YouTube"
+                frameborder="0"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen>
+              </iframe>
+            </div>
+          `;
+        } else {
+          container.innerHTML = `
+            <div class="p-6 text-center font-mono text-xs text-neutral-400">
+              Aucun lien YouTube valide configuré pour cette case.<br/>
+              <span class="text-neutral-500">Ajoute un lien youtube.com ou youtu.be dans "Gérer mes cases".</span>
+            </div>
+          `;
+        }
+      }
+    }
+
+    // ============================================================================
+    // PANNEAU D'AUTOGESTION & EXPORTATION DU FICHIER HTML AUTONOME
+    // ============================================================================
+    function renderAdminForm() {
+      const list = document.getElementById('adminDaysList');
+      list.innerHTML = "";
+
+      const sorted = [...calendarData].sort((a, b) => a.day - b.day);
+
+      sorted.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = "p-4 rounded-xl border border-white/20 bg-void-900 space-y-3";
+        card.innerHTML = `
+          <div class="flex items-center justify-between border-b border-white/10 pb-2">
+            <span class="px-2.5 py-0.5 rounded bg-white text-black font-mono text-xs font-black">JOUR ${String(item.day).padStart(2, '0')}</span>
+            <select data-field="pattern" data-day="${item.day}" class="bg-black border border-white/25 rounded px-2.5 py-1 text-xs font-mono text-white">
+              <option value="pattern-chains" ${item.pattern === 'pattern-chains' ? 'selected' : ''}>Motif : Chaînes lumineuses</option>
+              <option value="pattern-crt" ${item.pattern === 'pattern-crt' ? 'selected' : ''}>Motif : Moniteurs CRT & Croix</option>
+              <option value="pattern-halftone" ${item.pattern === 'pattern-halftone' ? 'selected' : ''}>Motif : Trame Halftone</option>
+              <option value="pattern-cross" ${item.pattern === 'pattern-cross' ? 'selected' : ''}>Motif : Croix Minimalistes</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-mono text-neutral-400 mb-1">Titre du morceau</label>
+              <input type="text" data-field="title" data-day="${item.day}" value="${escapeAttr(item.title || '')}" placeholder="Ex: Intro Nocturne" class="w-full px-3 py-2 rounded-lg bg-black border border-white/20 text-xs text-white focus:border-white focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono text-neutral-400 mb-1">Artiste / Sous-titre</label>
+              <input type="text" data-field="artist" data-day="${item.day}" value="${escapeAttr(item.artist || '')}" placeholder="Nom de l'artiste" class="w-full px-3 py-2 rounded-lg bg-black border border-white/20 text-xs text-white focus:border-white focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono text-neutral-400 mb-1">Lien Spotify (track / album / playlist)</label>
+              <input type="url" data-field="spotifyUrl" data-day="${item.day}" value="${escapeAttr(item.spotifyUrl || '')}" placeholder="https://open.spotify.com/track/..." class="w-full px-3 py-2 rounded-lg bg-black border border-white/20 text-xs text-white focus:border-white focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono text-neutral-400 mb-1">Lien YouTube (watch ou youtu.be)</label>
+              <input type="url" data-field="youtubeUrl" data-day="${item.day}" value="${escapeAttr(item.youtubeUrl || '')}" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3 py-2 rounded-lg bg-black border border-white/20 text-xs text-white focus:border-white focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono text-neutral-400 mb-1">Image personnalisée (URL ou chemin ex: images/jour${item.day}.jpg)</label>
+              <input type="text" data-field="image" data-day="${item.day}" value="${escapeAttr(item.image || '')}" placeholder="images/jour${item.day}.jpg ou https://..." class="w-full px-3 py-2 rounded-lg bg-black border border-white/20 text-xs text-white focus:border-white focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono text-neutral-400 mb-1">Mot / Description</label>
+              <input type="text" data-field="note" data-day="${item.day}" value="${escapeAttr(item.note || '')}" placeholder="Petit texte affiché à l'ouverture..." class="w-full px-3 py-2 rounded-lg bg-black border border-white/20 text-xs text-white focus:border-white focus:outline-none" />
+            </div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function collectAdminFormData() {
+      const inputs = document.querySelectorAll('#adminDaysList [data-day]');
+      const map = new Map();
+      calendarData.forEach(item => map.set(item.day, { ...item }));
+
+      inputs.forEach(el => {
+        const day = Number(el.getAttribute('data-day'));
+        const field = el.getAttribute('data-field');
+        if (map.has(day)) {
+          map.get(day)[field] = el.value;
+        }
+      });
+
+      return Array.from(map.values()).sort((a, b) => a.day - b.day);
+    }
+
+    function exportStandaloneHtml() {
+      const updatedData = collectAdminFormData();
+      calendarData = updatedData;
+      localStorage.setItem(STORAGE_CUSTOM_DATA_KEY, JSON.stringify(calendarData));
+
+      const clonedDoc = document.documentElement.cloneNode(true);
+      const modal1 = clonedDoc.querySelector('#dayModal');
+      if (modal1) { modal1.classList.add('hidden'); modal1.classList.remove('flex'); }
+      const modal2 = clonedDoc.querySelector('#adminModal');
+      if (modal2) { modal2.classList.add('hidden'); modal2.classList.remove('flex'); }
+
+      const docHtml = "<!DOCTYPE html>\n" + clonedDoc.outerHTML;
+      const serialized = JSON.stringify(updatedData, null, 2);
+
+      const replacedHtml = docHtml.replace(
+        /const DEFAULT_CALENDAR_DATA = \[[\s\S]*?\];/,
+        `const DEFAULT_CALENDAR_DATA = ${serialized};`
+      );
+
+      const blob = new Blob([replacedHtml], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast("Fichier index.html prêt à publier téléchargé !", "✅");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/"/g, "&quot;");
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeaderStatus();
+      renderGrid();
+
+      document.getElementById('closeDayModal').addEventListener('click', closeDayModal);
+      document.getElementById('dayModal').addEventListener('click', (e) => {
+        if (e.target.id === 'dayModal') closeDayModal();
+      });
+      document.getElementById('switchSpotifyBtn').addEventListener('click', () => setPlayerTab('spotify'));
+      document.getElementById('switchYoutubeBtn').addEventListener('click', () => setPlayerTab('youtube'));
+
+      const adminModal = document.getElementById('adminModal');
+      document.getElementById('openAdminBtn').addEventListener('click', () => {
+        renderAdminForm();
+        adminModal.classList.remove('hidden');
+        adminModal.classList.add('flex');
+      });
+      const closeAdmin = () => {
+        adminModal.classList.add('hidden');
+        adminModal.classList.remove('flex');
+      };
+      document.getElementById('closeAdminModal').addEventListener('click', closeAdmin);
+
+      document.getElementById('adminPreviewUnlockToggle').addEventListener('change', (e) => {
+        adminUnlockAll = e.target.checked;
+        updateHeaderStatus();
+        renderGrid();
+      });
+
+      document.getElementById('saveAdminLocalBtn').addEventListener('click', () => {
+        calendarData = collectAdminFormData();
+        localStorage.setItem(STORAGE_CUSTOM_DATA_KEY, JSON.stringify(calendarData));
+        renderGrid();
+        showToast("Modifications enregistrées dans l'aperçu !", "✅");
+      });
+
+      document.getElementById('exportHtmlBtn').addEventListener('click', exportStandaloneHtml);
+
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        openedDays.clear();
+        saveOpenedDays();
+        updateHeaderStatus();
+        renderGrid();
+        showToast("Ta progression locale a été remise à zéro.", "🔄");
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDayModal();
+          closeAdmin();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
