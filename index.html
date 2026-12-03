@@ -276,7 +276,7 @@
                 <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
                 <span>24 JOURS • 24 SONS • ARCHIVE SONORE</span>
               </div>
-              <h1 id="secretTitleTrigger" class="font-display text-2xl sm:text-4xl lg:text-5xl font-black tracking-wider uppercase text-white text-glow leading-none cursor-pointer select-none" title="Triple clic pour ouvrir l'admin">
+              <h1 id="secretTitleTrigger" class="font-display text-2xl sm:text-4xl lg:text-5xl font-black tracking-wider uppercase text-white text-glow leading-none select-none cursor-default">
                 CALENDRIER DE L'AVENT
               </h1>
               <p class="font-mono text-sm sm:text-base text-neutral-300 mt-1.5 tracking-wide">
@@ -342,6 +342,23 @@
         </button>
       </div>
     </footer>
+  </div>
+
+  <!-- MODALE MOT DE PASSE ADMIN -->
+  <div id="passwordModal" class="fixed inset-0 z-50 items-center justify-center p-3 bg-black/95 backdrop-blur-md hidden">
+    <div class="relative w-full max-w-sm rounded-xl border-2 border-white bg-void-950 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/20 pb-3">
+        <h3 class="font-display text-base font-bold uppercase text-white">Accès restreint</h3>
+        <button id="closePasswordModal" type="button" class="w-8 h-8 rounded border border-white/30 hover:bg-white hover:text-black font-mono font-bold">✕</button>
+      </div>
+      <p class="text-xs font-mono text-neutral-400">Entre le mot de passe administrateur pour configurer le calendrier :</p>
+      <form id="passwordForm" class="space-y-3">
+        <input id="adminPasswordInput" type="password" placeholder="Mot de passe..." class="w-full px-3.5 py-2.5 rounded-lg bg-black border border-white/30 text-sm text-white focus:border-white focus:outline-none" required />
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-white text-black font-mono text-xs font-bold hover:bg-neutral-200 transition-colors uppercase">
+          Valider
+        </button>
+      </form>
+    </div>
   </div>
 
   <!-- Toast / Notification -->
@@ -456,6 +473,9 @@
   </div>
 
   <script>
+    // MOT DE PASSE ADMIN (Modifie-le ici si tu veux en changer)
+    const ADMIN_PASSWORD = "humaindesastre";
+
     const DEFAULT_CALENDAR_DATA = [
       {
         "day": 1,
@@ -1116,6 +1136,8 @@
       if (modal1) { modal1.classList.add('hidden'); modal1.classList.remove('flex'); }
       const modal2 = clonedDoc.querySelector('#adminModal');
       if (modal2) { modal2.classList.add('hidden'); modal2.classList.remove('flex'); }
+      const modal3 = clonedDoc.querySelector('#passwordModal');
+      if (modal3) { modal3.classList.add('hidden'); modal3.classList.remove('flex'); }
 
       const docHtml = "<!DOCTYPE html>\n" + clonedDoc.outerHTML;
       const serialized = JSON.stringify(updatedData, null, 2);
@@ -1162,11 +1184,40 @@
       document.getElementById('switchYoutubeBtn').addEventListener('click', () => setPlayerTab('youtube'));
 
       const adminModal = document.getElementById('adminModal');
-      const openAdmin = () => {
-        renderAdminForm();
-        adminModal.classList.remove('hidden');
-        adminModal.classList.add('flex');
+      const passwordModal = document.getElementById('passwordModal');
+
+      const openPasswordPrompt = () => {
+        passwordModal.classList.remove('hidden');
+        passwordModal.classList.add('flex');
+        document.getElementById('adminPasswordInput').value = "";
+        document.getElementById('adminPasswordInput').focus();
       };
+
+      const closePasswordPrompt = () => {
+        passwordModal.classList.add('hidden');
+        passwordModal.classList.remove('flex');
+      };
+
+      document.getElementById('closePasswordModal').addEventListener('click', closePasswordPrompt);
+      passwordModal.addEventListener('click', (e) => {
+        if (e.target.id === 'passwordModal') closePasswordPrompt();
+      });
+
+      document.getElementById('passwordForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const enteredPwd = document.getElementById('adminPasswordInput').value;
+        if (enteredPwd === ADMIN_PASSWORD) {
+          closePasswordPrompt();
+          renderAdminForm();
+          adminModal.classList.remove('hidden');
+          adminModal.classList.add('flex');
+          showToast("Accès administrateur autorisé", "🔓");
+        } else {
+          showToast("Mot de passe incorrect", "❌");
+          document.getElementById('adminPasswordInput').value = "";
+        }
+      });
+
       const closeAdmin = () => {
         adminModal.classList.add('hidden');
         adminModal.classList.remove('flex');
@@ -1174,7 +1225,7 @@
 
       document.getElementById('closeAdminModal').addEventListener('click', closeAdmin);
 
-      // Raccourci secret : Triple clic sur le grand titre "CALENDRIER DE L'AVENT" ou touche 'A'
+      // Raccourci secret : Triple clic sur le titre ou touche 'A'
       let titleClickCount = 0;
       let titleClickTimer = null;
       document.getElementById('secretTitleTrigger').addEventListener('click', () => {
@@ -1182,7 +1233,7 @@
         clearTimeout(titleClickTimer);
         if (titleClickCount >= 3) {
           titleClickCount = 0;
-          openAdmin();
+          openPasswordPrompt();
         } else {
           titleClickTimer = setTimeout(() => { titleClickCount = 0; }, 600);
         }
@@ -1192,10 +1243,10 @@
         if (e.key === 'Escape') {
           closeDayModal();
           closeAdmin();
+          closePasswordPrompt();
         }
-        // Appuyer sur 'A' (hors champs de texte) ouvre l'admin
         if (e.key.toLowerCase() === 'a' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
-          openAdmin();
+          openPasswordPrompt();
         }
       });
 
